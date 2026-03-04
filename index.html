@@ -1,0 +1,989 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>ATLAS: THE BOOK v9.0 - STRUCTURAL ECONOMICS</title>
+    <style>
+        :root {
+            --win-bg: #c0c0c0; --win-high: #ffffff; --win-shadow: #808080;
+            --win-deep: #000000; --win-blue: linear-gradient(90deg, #000080, #1084d0);
+        }
+        
+        html, body { height: 100vh; overflow: hidden; margin: 0; padding: 0; background-color: #008080; font-family: 'Tahoma', sans-serif; font-size: 13px; color: #000; }
+        
+        .master-app { display: flex; flex-direction: column; height: 100%; max-width: 1450px; margin: 0 auto; padding: 8px; box-sizing: border-box; }
+        
+        .window { background: var(--win-bg); box-shadow: inset 1px 1px var(--win-high), inset -1px -1px var(--win-shadow), 1px 1px 0px 1px var(--win-deep); padding: 3px; display: flex; flex-direction: column; margin-bottom: 6px; transition: order 0.3s ease; }
+        .title-bar { background: var(--win-blue); height: 18px; padding: 2px 6px; display: flex; justify-content: space-between; align-items: center; color: white; font-weight: bold; font-size: 11px; letter-spacing: 0.5px; flex-shrink: 0; }
+        
+        .content-area { padding: 4px; flex-grow: 1; overflow-y: auto; display: flex; flex-direction: column; }
+        .inset-panel { box-shadow: inset 1px 1px var(--win-shadow), inset -1px -1px var(--win-high); padding: 6px; background: #dfdfdf; }
+        
+        .header-dashboard { display: flex; gap: 8px; margin-bottom: 8px; flex-shrink: 0; height: 60px; }
+        .logo-block { background: #000; padding: 0 15px; display: flex; flex-direction: column; justify-content: center; align-items: center; border: 2px solid var(--win-shadow); flex: 1; }
+        .logo-main { color: #d4af37; font-family: 'Courier New', monospace; font-size: 22px; font-weight: bold; letter-spacing: 4px; text-shadow: 0px 0px 4px #d4af37; margin-bottom:2px;}
+
+        .grid-container { display: grid; grid-template-columns: 340px 1fr 360px; gap: 8px; flex-grow: 1; overflow: hidden; }
+        .col { overflow-y: auto; display: flex; flex-direction: column; gap: 6px; padding-right: 4px; }
+        
+        .metric-lg { font-size: 20px; font-weight: bold; font-family: 'Courier New', monospace; color: #006400; }
+        .metric-xl { font-size: 28px; font-weight: bold; font-family: 'Courier New', monospace; color: #00ff00; background: #000; padding: 2px; text-align: center; border: 2px solid #444; box-shadow: inset 2px 2px #000; margin: 4px 0; }
+        .metric-label { font-size: 10px; color: #555; font-weight: bold; text-transform: uppercase; }
+        
+        .time-allocator { display: flex; align-items: center; justify-content: space-between; background: #d4d0c8; border: 1px solid var(--win-shadow); padding: 2px 6px; margin-bottom: 3px; transition: order 0.3s ease; }
+        .btn-time { width: 20px; height: 20px; font-weight: bold; cursor: pointer; }
+        .time-val { width: 28px; text-align: center; font-family: 'Courier New'; font-weight: bold; background: #000; color: #0f0; padding: 2px; }
+        
+        .execute-btn { width: 100%; height: 45px; font-size: 16px; font-weight: bold; background: #8b0000; color: #fff; cursor: pointer; border: 2px solid #000; box-shadow: inset 2px 2px #ff4c4c, inset -2px -2px #4d0000; letter-spacing: 1px; }
+        .execute-btn:active { box-shadow: inset 2px 2px #4d0000, inset -2px -2px #ff4c4c; background: #660000; }
+        
+        .action-btn { background: var(--win-bg); border: 1px solid #000; padding: 2px 6px; font-weight: bold; font-size: 11px; cursor: pointer; box-shadow: inset 1px 1px #fff, inset -1px -1px #888; width: 100%; margin-top: 4px; }
+        .action-btn:active { box-shadow: inset 1px 1px #888, inset -1px -1px #fff; }
+        .action-btn:disabled { color: #888; cursor: not-allowed; box-shadow: none; border-color:#888; }
+        
+        .bar-wrap { height: 12px; background: #000; border: 1px solid #444; position: relative; margin-top: 2px; }
+        .bar-fill { height: 100%; position: absolute; transition: width 0.4s; }
+        
+        #log { background: #fff; border: 1px solid var(--win-shadow); padding: 6px; font-family: 'Courier New', monospace; font-size: 11px; height: 90px; overflow-y: auto; box-shadow: inset 1px 1px #888; margin-top: 4px; line-height: 1.3; }
+        .ledger-row { display: flex; justify-content: space-between; border-bottom: 1px dotted #888; padding: 2px 0; font-family: 'Tahoma'; font-size: 11px;}
+        .ledger-row.bold { font-weight: bold; border-bottom: 2px solid #888; margin-top:4px; padding-top:4px; }
+        .ledger-row span:nth-child(2) { font-family: 'Courier New', monospace; font-weight: bold; }
+        
+        .val-pos { color: #006400; }
+        .val-neg { color: #b22222; }
+
+        /* MODAL CSS */
+        .modal-overlay { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.7); z-index: 100; justify-content: center; align-items: center; }
+        .modal-box { background: var(--win-bg); border: 2px solid #000; width: 500px; box-shadow: 2px 2px 10px rgba(0,0,0,0.8), inset 1px 1px var(--win-high), inset -1px -1px var(--win-shadow); padding: 3px; }
+        .modal-content { padding: 15px; background: #dfdfdf; box-shadow: inset 1px 1px var(--win-shadow), inset -1px -1px var(--win-high); }
+        .modal-title { font-weight: bold; font-size: 14px; margin-bottom: 10px; color: #b22222; border-bottom: 1px solid #888; padding-bottom: 4px; }
+        .modal-desc { margin-bottom: 15px; font-size: 12px; line-height: 1.4; }
+        .modal-btn { width: 100%; text-align: left; padding: 8px; margin-top: 6px; background: #fff; border: 2px solid #000; cursor: pointer; font-family: 'Tahoma'; font-weight: bold; font-size: 12px; }
+        .modal-btn:hover { background: #e0e0ff; }
+        
+        .scorecard-section { margin-bottom: 8px; background: #fff; border: 1px solid var(--win-shadow); padding: 6px; box-shadow: inset 1px 1px #888; }
+        .scorecard-header { font-weight: bold; color: #000; border-bottom: 1px solid #000; margin-bottom: 4px; font-size: 11px; text-transform: uppercase; }
+        .diagnostic-text { font-size: 10px; font-style: italic; color: #555; margin-top: 4px; border-left: 3px solid #b22222; padding-left: 6px; }
+        
+        .shuffle-block { transition: order 0.3s ease; }
+    </style>
+</head>
+<body>
+
+<div id="modal-overlay" class="modal-overlay">
+    <div class="modal-box">
+        <div class="title-bar" style="background:#b22222;" id="alert_title_bar">🚨 OPERATIONAL ALERT</div>
+        <div class="modal-content">
+            <div id="mod_title" class="modal-title">Alert Name</div>
+            <div id="mod_desc" class="modal-desc">Desc</div>
+            <button class="modal-btn" id="mod_btn_a" onclick="resolve_alert('A')">Option A</button>
+            <button class="modal-btn" id="mod_btn_b" onclick="resolve_alert('B')">Option B</button>
+        </div>
+    </div>
+</div>
+
+<div id="scorecard-overlay" class="modal-overlay">
+    <div class="modal-box" style="width: 550px;">
+        <div class="title-bar" style="background:#006400;">📊 QUARTERLY DEBRIEF & ATTRIBUTION</div>
+        <div class="modal-content">
+            <div id="sc_title" class="modal-title" style="color:#000;">Y1 Q1 PERFORMANCE SCORECARD</div>
+            
+            <div class="scorecard-section">
+                <div class="scorecard-header">Portfolio Alpha & Attribution</div>
+                <div class="ledger-row"><span>Benchmark Return (60/40):</span><span id="sc_bench_return">$0</span></div>
+                <div class="ledger-row"><span>Actual Book Return (Post-Drag):</span><span id="sc_book_return">$0</span></div>
+                <div class="ledger-row" style="font-size:10px; color:#555;"><span>Expense Ratio Drag:</span><span id="sc_drag" class="val-neg">0%</span></div>
+                <hr style="border:0; border-top:1px dotted #888; margin: 4px 0;">
+                <div class="ledger-row"><span>Starting AUM:</span><span id="sc_start_aum">$0</span></div>
+                <div class="ledger-row"><span>Market/Allocation Delta:</span><span id="sc_market_delta">$0</span></div>
+                <div class="ledger-row"><span>Gross NNA Generated:</span><span id="sc_nna" class="val-pos">+$0</span></div>
+                <div class="ledger-row"><span>Generational Attrition (Death):</span><span id="sc_death" class="val-neg">-$0</span></div>
+                <div class="ledger-row" style="border-bottom:1px solid #000; padding-bottom:4px;"><span>Client Churn (Friction/Panic):</span><span id="sc_churn" class="val-neg">-$0</span></div>
+                <div class="ledger-row bold"><span>Ending AUM:</span><span id="sc_end_aum">$0</span></div>
+            </div>
+
+            <div class="scorecard-section">
+                <div class="scorecard-header">Personal P&L (Cash Flow)</div>
+                <div class="ledger-row"><span>Gross Production (GDC):</span><span id="sc_gross">$0</span></div>
+                <div class="ledger-row"><span>Chargebacks / Clawbacks:</span><span id="sc_clawback" class="val-neg">-$0</span></div>
+                <div class="ledger-row"><span>Firm Haircut & Partner Splits:</span><span id="sc_haircuts" class="val-neg">-$0</span></div>
+                <div class="ledger-row"><span>COI Extortion Deductions:</span><span id="sc_extort" class="val-neg">-$0</span></div>
+                <div class="ledger-row" style="border-bottom:1px solid #000; padding-bottom:4px;"><span>Marginal Taxes, Overhead & Burn:</span><span id="sc_burn" class="val-neg">-$0</span></div>
+                <div class="ledger-row bold"><span>Net Cash Delta:</span><span id="sc_net_cash">$0</span></div>
+            </div>
+
+            <div class="scorecard-section" id="sc_diagnostics_container">
+                <div class="scorecard-header">System Diagnostics</div>
+                <div id="sc_diagnostics"></div>
+            </div>
+
+            <button class="modal-btn" onclick="close_scorecard()" style="text-align:center;">ACKNOWLEDGE & CONTINUE</button>
+        </div>
+    </div>
+</div>
+
+<div class="master-app">
+    <div class="header-dashboard">
+        <div class="logo-block">
+            <div class="logo-main">ATLAS: THE BOOK</div>
+            <div style="color:#888; font-size:9px; letter-spacing:2px;">THE TAX SQUEEZE & MARGINAL ECONOMICS v9.0</div>
+        </div>
+        <div class="window" style="width: 250px;">
+            <div class="content-area" style="justify-content:center;">
+                <button class="execute-btn" id="btn_exec" onclick="prepare_quarter()">EXECUTE QUARTER</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="grid-container">
+        <div class="col">
+            <div class="window shuffle-window" id="win_wealth">
+                <div class="title-bar" style="background:#006400;">PERSONAL WEALTH & INCOME</div>
+                <div class="content-area inset-panel">
+                    <div class="metric-label" style="text-align:center;">TTM NET INCOME (TAKE-HOME)</div>
+                    <div class="metric-xl" id="val_ttm_net">$0</div>
+                    
+                    <div class="ledger-row" style="margin-top:2px;"><span>TTM Gross (GDC):</span><span id="val_ttm_gross">$0</span></div>
+                    <div class="ledger-row"><span>Payout Rate (<span id="val_level">Lvl 1</span>):</span><span id="val_rate">40%</span></div>
+                    
+                    <hr style="border:0; border-top:1px solid #888; margin: 6px 0;">
+                    
+                    <div class="ledger-row" style="font-weight:bold;"><span>Personal Cash:</span><span id="val_cash" style="color:#006400;">$25,000</span></div>
+                    <div class="ledger-row" style="color:#b22222;"><span>Qtr Tax/Burn:</span><span id="val_burn">-$4,000</span></div>
+                    
+                    <div id="ui_progression" style="margin-top:8px;">
+                        <div class="metric-label" style="display:flex; justify-content:space-between;">
+                            <span>Grid Progression (AUM)</span>
+                            <span id="val_grid_target" style="color:#b22222;">Next: $15.0M</span>
+                        </div>
+                        <div class="bar-wrap"><div class="bar-fill" id="bar_level_progress" style="background:#d4af37; width:0%;"></div></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="window shuffle-window" id="win_book">
+                <div class="title-bar" style="background:#551a8b;">BOOK OF BUSINESS</div>
+                <div class="content-area inset-panel">
+                    <div class="metric-label">Total Active AUM</div>
+                    <div class="metric-lg" id="val_aum_total">$0</div>
+                    <div class="ledger-row"><span>Fee-Based (Trail):</span><span id="val_aum_fee">$0</span></div>
+                    <div class="ledger-row"><span>Insurance/Annuity:</span><span id="val_aum_ins">$0</span></div>
+                    <div class="ledger-row"><span>Current Pipeline:</span><span id="val_pipeline" style="color:#4a90e2;">$0</span></div>
+                    <div class="ledger-row"><span>Book Age (Qtrs):</span><span id="val_book_age">0</span></div>
+                    <hr style="border:0; border-top:1px solid #888; margin: 6px 0;">
+                    <button class="action-btn" id="btn_pareto" onclick="purge_clients()" style="margin-top:2px;">EXECUTE PARETO CUT (-10% AUM)</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="col">
+            <div class="window shuffle-window" id="win_grind">
+                <div class="title-bar" style="background:#d4af37; color:#000;">TIME ALLOCATION MATRIX</div>
+                <div class="content-area inset-panel" id="grind_container">
+                    <div style="text-align:right; font-size:10px; margin-bottom:2px; order:-1;">Capacity: <span id="time_used">6</span>/<span id="time_max">80</span> hrs</div>
+                    
+                    <div class="time-allocator shuffle-block">
+                        <div class="time-label"><b>ORGANIC PROSPECT</b></div>
+                        <div class="time-controls"><button class="btn-time" onclick="mod_time('pros', -1)">-</button><div class="time-val" id="t_pros">0</div><button class="btn-time" onclick="mod_time('pros', 1)">+</button></div>
+                    </div>
+                    <div class="time-allocator shuffle-block">
+                        <div class="time-label"><b>COI NETWORKING</b></div>
+                        <div class="time-controls"><button class="btn-time" onclick="mod_time('coi', -1)">-</button><div class="time-val" id="t_coi">0</div><button class="btn-time" onclick="mod_time('coi', 1)">+</button></div>
+                    </div>
+                    <div class="time-allocator shuffle-block" style="background:#f4cccc; border-color:#b22222;">
+                        <div class="time-label"><b>WHOLESALER DINNERS</b><br><small style="color:#b22222;">Pure Trap (Adds Drag)</small></div>
+                        <div class="time-controls"><button class="btn-time" onclick="mod_time('whole', -1)">-</button><div class="time-val" id="t_whole">0</div><button class="btn-time" onclick="mod_time('whole', 1)">+</button></div>
+                    </div>
+                    <div class="time-allocator shuffle-block">
+                        <div class="time-label"><b>CLOSING</b></div>
+                        <div class="time-controls"><button class="btn-time" onclick="mod_time('close', -1)">-</button><div class="time-val" id="t_close">0</div><button class="btn-time" onclick="mod_time('close', 1)">+</button></div>
+                    </div>
+                    <div class="time-allocator shuffle-block" style="background:#ffd700;">
+                        <div class="time-label"><b>SERVICING</b><br><small style="color:#8b0000; font-weight:bold;">Need ~<span id="val_req_serv">0</span> hrs</small></div>
+                        <div class="time-controls"><button class="btn-time" onclick="mod_time('serv', -1)">-</button><div class="time-val" id="t_serv">0</div><button class="btn-time" onclick="mod_time('serv', 1)">+</button></div>
+                    </div>
+                    <div class="time-allocator shuffle-block">
+                        <div class="time-label"><b>MULTI-GEN PLAN</b></div>
+                        <div class="time-controls"><button class="btn-time" onclick="mod_time('heirs', -1)">-</button><div class="time-val" id="t_heirs">0</div><button class="btn-time" onclick="mod_time('heirs', 1)">+</button></div>
+                    </div>
+                    <div class="time-allocator shuffle-block" style="background:#e0e0e0; border-color:#555;">
+                        <div class="time-label"><b>CONT. EDUCATION</b><br><small style="color:#555;">Excess hrs reduce Drag</small></div>
+                        <div class="time-controls"><button class="btn-time" onclick="mod_time('ce', -1)">-</button><div class="time-val" id="t_ce" style="color:#000;">6</div><button class="btn-time" onclick="mod_time('ce', 1)">+</button></div>
+                    </div>
+
+                    <div class="shuffle-block" style="margin-top:6px;">
+                        <div class="metric-label">Strategy Mix: <span id="txt_mix_ins">50%</span> Ins / <span id="txt_mix_fee">50%</span> Fee</div>
+                        <input type="range" id="mix_slider" min="0" max="100" value="50" oninput="update_ui()" style="width: 100%;">
+                    </div>
+
+                    <div class="shuffle-block" style="margin-top:6px; border-top:1px solid #888; padding-top:4px;">
+                        <div class="metric-label" style="display:flex; justify-content:space-between;">
+                            <span>Portfolio Allocation</span>
+                            <span id="txt_port_val">60% Eq / 40% FI</span>
+                        </div>
+                        <input type="range" id="port_slider" min="0" max="100" value="60" oninput="update_ui()" style="width: 100%;">
+                    </div>
+                </div>
+            </div>
+            
+            <div class="window shuffle-window" id="win_log">
+                <div class="title-bar">COMMUNICATION LOG</div>
+                <div class="content-area" style="padding:0; flex-grow:0;">
+                    <div id="log">SYSTEM INITIALIZED. W-2 taxes scale marginally. Survive the grind.</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col">
+            <div class="window shuffle-window" id="win_macro">
+                <div class="title-bar" style="background:#000;">MACROECONOMIC OUTLOOK (NEXT QTR)</div>
+                <div class="content-area inset-panel" style="background:#e8f4f8; border:1px solid #4a90e2; padding: 4px 6px;">
+                    <div class="ledger-row"><span>Fed Policy Stance:</span><span id="txt_fed_stance" style="color:#b22222;">Hawkish</span></div>
+                    <div class="ledger-row"><span>Equity Market Trend:</span><span id="txt_eq_trend" style="color:#006400;">Bullish</span></div>
+                </div>
+            </div>
+
+            <div class="window shuffle-window" id="win_psych">
+                <div class="title-bar" style="background:#b22222;">MARKET & PSYCHOLOGY</div>
+                <div class="content-area inset-panel">
+                    <div class="metric-label" style="display:flex; justify-content:space-between; align-items:flex-end;">
+                        <span>S&P 500 INDEX</span>
+                        <span id="txt_sp500" style="font-family:'Courier New', monospace; font-size:14px; font-weight:bold; color:#006400;">5,000</span>
+                    </div>
+                    <div class="bar-wrap" style="margin-bottom:6px;"><div class="bar-fill" id="bar_sp500" style="background:#006400; width:50%;"></div></div>
+                    
+                    <div class="metric-label" style="display:flex; justify-content:space-between;"><span>VIX (Volatility)</span><span id="txt_vix">15.0</span></div>
+                    <div class="bar-wrap"><div class="bar-fill" id="bar_vix" style="background:#ff8c00; width:15%;"></div></div>
+                    
+                    <hr style="border:0; border-top:1px solid #888; margin: 4px 0;">
+                    
+                    <div class="metric-label" style="display:flex; justify-content:space-between;"><span>Client Anxiety</span><span id="txt_anxiety">Low</span></div>
+                    <div class="bar-wrap"><div class="bar-fill" id="bar_anxiety" style="background:#00ff00; width:10%;"></div></div>
+                    
+                    <div class="metric-label" style="margin-top: 6px; display:flex; justify-content:space-between;"><span>Expense Ratio Drag</span><span id="txt_drag" style="color:#b22222;">0.00%</span></div>
+                </div>
+            </div>
+
+            <div class="window shuffle-window" id="win_hr">
+                <div class="title-bar" style="background:#2f4f4f;">HUMAN CAPITAL</div>
+                <div class="content-area inset-panel">
+                    <div class="metric-label" style="display:flex; justify-content:space-between;"><span>Staff Satisfaction</span><span id="txt_staff_sat">100%</span></div>
+                    <div class="bar-wrap" style="margin-bottom:6px;"><div class="bar-fill" id="bar_staff_sat" style="background:#006400; width:100%;"></div></div>
+                    
+                    <button class="action-btn" id="btn_bonus" onclick="pay_staff_bonus()" disabled>Pay Bonus (-$10k)</button>
+                    
+                    <hr style="border:0; border-top:1px solid #888; margin: 4px 0;">
+                    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom: 2px;">
+                        <span class="metric-label">ADMIN (Lvl 2)</span>
+                        <button class="action-btn" id="btn_hire_admin" onclick="hire_admin()" style="width:70px; margin:0;" disabled>HIRE</button>
+                    </div>
+                    <div style="display:flex; justify-content:space-between; align-items:center;">
+                        <span class="metric-label">PARTNER (Lvl 8)</span>
+                        <button class="action-btn" id="btn_hire_partner" onclick="hire_partner()" style="width:70px; margin:0;" disabled>HIRE</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="window shuffle-window" id="ui_wirehouse">
+                <div class="title-bar" style="background:#4a90e2;" id="title_oversight">WIREHOUSE OVERSIGHT</div>
+                <div class="content-area inset-panel">
+                    <div id="ui_trust">
+                        <div class="metric-label" style="display:flex; justify-content:space-between;"><span>Rep Trust Score</span><span id="txt_trust">50</span></div>
+                        <div class="bar-wrap"><div class="bar-fill" id="bar_trust" style="background:#1084d0; width:50%;"></div></div>
+                    </div>
+                    
+                    <div id="ui_prop_mix" style="margin-top:6px; padding-top:4px;">
+                        <div class="metric-label" style="display:flex; justify-content:space-between;">
+                            <span>Proprietary Mandate (Target 15%)</span>
+                            <span id="txt_prop_val">15%</span>
+                        </div>
+                        <input type="range" id="prop_slider" min="0" max="50" value="15" oninput="update_ui()" style="width: 100%;">
+                    </div>
+
+                    <hr style="border:0; border-top:1px solid #888; margin: 10px 0;">
+                    
+                    <div class="metric-label" style="color:#000;">THE SOVEREIGNTY ENDGAME</div>
+                    <div style="font-size:9px; color:#555; margin-bottom:4px;">Req: $100M AUM. Costs Base + 5bps AUM. Lose 30% of book.</div>
+                    <button class="action-btn" id="btn_breakaway" onclick="execute_breakaway()" style="background:#000; color:#d4af37; border-color:#d4af37;" disabled>INITIATE RIA BREAKAWAY</button>
+                </div>
+            </div>
+            
+            <div class="window shuffle-window" id="win_coi">
+                <div class="title-bar" style="background:#8b4513;">THE COI TRAP</div>
+                <div class="content-area inset-panel">
+                    <div class="metric-label" style="display:flex; justify-content:space-between;"><span>COI Dependency</span><span id="txt_coi_dep">0%</span></div>
+                    <div class="bar-wrap"><div class="bar-fill" id="bar_coi_dep" style="background:#1084d0; width:0%;"></div></div>
+                    <div id="coi_extortion" style="display:none; color:#b22222; font-weight:bold; font-size:11px; margin-top:4px;">⚠️ ACTIVE EXTORTION: <span id="val_extortion">0</span>%</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+// --- CORE STATE ---
+let state = {
+    level: 1, quarter: 1, year: 1,
+    commission_rate: 0.40, cash: 25000,
+    aum_fee: 0, aum_ins: 0, pipeline: 0,
+    t_pros: 0, t_close: 0, t_serv: 0, t_heirs: 0, t_coi: 0, t_whole: 0, t_ce: 6, max_time: 80,
+    sp500: 5000, vix: 15, anxiety: 10, book_age: 0, purge_factor: 1.0, required_serv: 0,
+    expense_drag: 0.00, pareto_cooldown: 0,
+    
+    forecast_fed: "Hawkish", forecast_eq: "Bullish",
+    
+    history_gross: [0,0,0,0], history_net: [0,0,0,0],
+    last_burn_rate: 4000,
+    
+    coi_dependency: 0, coi_extortion_rate: 0,
+    
+    has_admin: false, has_partner: false, is_ria: false,
+    staff_sat: 100, overhead: 4000, partner_mult: 1.0,
+    
+    trust: 50, panic_churn_last_qtr: 0,
+    temp: {}, over: false, active_alert: null
+};
+
+let levels = [
+    { aum: 15e6, rate: 0.42 }, { aum: 30e6, rate: 0.45 }, { aum: 60e6, rate: 0.50 }, 
+    { aum: 100e6, rate: 0.55 }, { aum: 150e6, rate: 0.60 }, { aum: 250e6, rate: 0.65 }, 
+    { aum: 400e6, rate: 0.75 } 
+];
+
+function log(msg) {
+    const l = document.getElementById('log');
+    l.innerHTML = `[Y${state.year}Q${state.quarter}] ${msg}<br>` + l.innerHTML;
+}
+
+function formatMoney(n) {
+    if (n >= 1e9) return "$" + (n / 1e9).toFixed(2) + "B";
+    if (n >= 1e6) return "$" + (n / 1e6).toFixed(2) + "M";
+    if (n >= 1e3) return "$" + (n / 1e3).toFixed(0) + "k";
+    return "$" + Math.floor(n);
+}
+function formatMoneySigned(n) {
+    let sign = n < 0 ? "-" : "+";
+    let absN = Math.abs(n);
+    if (absN === 0) return "$0";
+    if (absN >= 1e9) return sign + "$" + (absN / 1e9).toFixed(2) + "B";
+    if (absN >= 1e6) return sign + "$" + (absN / 1e6).toFixed(2) + "M";
+    if (absN >= 1e3) return sign + "$" + (absN / 1e3).toFixed(0) + "k";
+    return sign + "$" + Math.floor(absN);
+}
+
+// --- MALICIOUS UI SHUFFLER ---
+function shuffle_ui() {
+    if (state.is_ria) return; 
+
+    // Shuffle only elements inside columns to maintain structural container safety
+    let windows = Array.from(document.querySelectorAll('.shuffle-window'));
+    windows.forEach(win => win.style.order = Math.floor(Math.random() * 20));
+
+    let blocks = Array.from(document.querySelectorAll('.shuffle-block'));
+    blocks.forEach(block => block.style.order = Math.floor(Math.random() * 30));
+}
+
+function reset_ui() {
+    let elements = document.querySelectorAll('.shuffle-window, .shuffle-block');
+    elements.forEach(el => el.style.order = 0);
+}
+
+// --- UI & TIME LOGIC ---
+function mod_time(type, delta) {
+    const total = state.t_pros + state.t_close + state.t_serv + state.t_heirs + state.t_coi + state.t_whole + state.t_ce;
+    if (delta > 0 && total + delta > state.max_time) return;
+    
+    let min_val = (type === 'ce') ? 6 : 0;
+    if (state['t_' + type] + delta < min_val) return;
+    
+    state['t_' + type] += delta;
+    update_ui();
+}
+
+function hire_admin() {
+    if (state.cash >= 12000) { state.has_admin = true; state.overhead += 12000; log("🤝 Administrator hired."); update_ui(); }
+}
+
+function hire_partner() {
+    if (state.cash >= 30000) { state.has_partner = true; state.overhead += 30000; log("🤝 Partner hired."); update_ui(); }
+}
+
+function pay_staff_bonus() {
+    if (state.cash >= 10000) {
+        state.cash -= 10000;
+        state.staff_sat = Math.min(100, state.staff_sat + 40);
+        log("💵 Paid $10k staff bonus.");
+        update_ui();
+    }
+}
+
+function purge_clients() {
+    if (state.pareto_cooldown > 0) { alert("Market reputation cooling down. Cannot execute purge."); return; }
+    if (state.aum_fee + state.aum_ins < 1000000) { alert("Book too small to optimize."); return; }
+    if(confirm("Execute Pareto Cut? Destroys 10% of AUM. Triggers 4-quarter reputational cooldown (50% prospecting penalty).")) {
+        state.aum_fee *= 0.90; state.aum_ins *= 0.90;
+        state.purge_factor *= 1.30; 
+        state.anxiety = Math.max(5, state.anxiety - 25);
+        state.pareto_cooldown = 4;
+        log("🔪 PARETO CUT: Bottom 20% offboarded. Prospecting penalty active.");
+        update_ui();
+    }
+}
+
+function execute_breakaway() {
+    let aum = state.aum_fee + state.aum_ins;
+    let breakaway_cost = 150000 + (aum * 0.002); 
+
+    if (aum < 100000000) { alert("Need $100M AUM."); return; }
+    if (state.cash < breakaway_cost) { alert(`Need ${formatMoney(breakaway_cost)} Cash to cover transition costs.`); return; }
+    
+    if (confirm(`INITIATE BREAKAWAY? Transition costs ${formatMoney(breakaway_cost)} in legal/tech fees. You lose 30% of your book to retention teams, and forfeit your pipeline.`)) {
+        state.is_ria = true;
+        state.cash -= breakaway_cost;
+        state.aum_fee *= 0.70;
+        state.aum_ins *= 0.70;
+        state.pipeline = 0;
+        state.commission_rate = 1.0; 
+        state.overhead = 15000 + ((state.aum_fee + state.aum_ins) * 0.0005); // Scaling overhead
+        log(`🦅 SOVEREIGNTY ACHIEVED: Breakaway complete. Grid locked. Tech Stack stabilized.`);
+        
+        document.getElementById('ui_prop_mix').style.display = 'none';
+        document.getElementById('ui_trust').style.display = 'none';
+        document.getElementById('ui_progression').style.display = 'none';
+        document.getElementById('title_oversight').innerText = "RIA SOVEREIGNTY";
+        document.getElementById('title_oversight').style.background = "#000";
+        document.getElementById('btn_breakaway').style.display = 'none';
+        
+        reset_ui(); 
+        update_ui();
+    }
+}
+
+// --- QUARTER EXECUTION (PHASE 1) ---
+function prepare_quarter() {
+    if (state.over) return;
+    state.temp.nna_blocked = false; 
+    
+    let actual_eq_return = 0;
+    let actual_fi_return = 0;
+    
+    if (state.forecast_eq === "Bullish") actual_eq_return = 0.03 + (Math.random() * 0.04);
+    else if (state.forecast_eq === "Bearish") actual_eq_return = -0.03 - (Math.random() * 0.05);
+    else actual_eq_return = (Math.random() * 0.04) - 0.02;
+
+    if (state.forecast_fed === "Hawkish") actual_fi_return = -0.01 - (Math.random() * 0.02);
+    else if (state.forecast_fed === "Dovish") actual_fi_return = 0.01 + (Math.random() * 0.02);
+    else actual_fi_return = (Math.random() * 0.02) - 0.01;
+
+    state.temp.vix = (actual_eq_return < 0) ? 25 + Math.random() * 20 : 10 + Math.random() * 10;
+    state.temp.eq_return = actual_eq_return;
+    state.temp.fi_return = actual_fi_return;
+    
+    if (state.has_admin || state.has_partner) {
+        let decay = (state.temp.vix / 10) + (document.getElementById('mix_slider').value / 20);
+        state.staff_sat = Math.max(0, state.staff_sat - decay);
+    }
+    
+    if (!state.is_ria) {
+        let prop = document.getElementById('prop_slider').value;
+        if (prop < 15) { state.trust = Math.max(0, state.trust - ((15 - prop) / 2)); } 
+        else { state.trust = Math.min(100, state.trust + 5); state.temp.prop_anxiety = (prop / 8); }
+    }
+
+    let mix = document.getElementById('mix_slider').value; 
+    
+    let alert_triggered = null;
+    
+    if (state.t_serv < state.required_serv && state.anxiety > 40 && state.level >= 2) {
+        alert_triggered = { id: 5, title: "Neglect Escalation", desc: `Book requires ~${state.required_serv} hrs personal servicing. You provided ${state.t_serv}.`, btnA: "Credit Fees (-$5k)", btnB: "Ignore (Anxiety +30, Trust -15)" };
+    }
+    else if (state.anxiety > 75 && state.level >= 2) { 
+        alert_triggered = { id: 1, title: "Mass Attrition Imminent", desc: "Anxiety critical. HNW clients panicking.", btnA: "Emergency Retention (-40hrs Servicing)", btnB: "Let them walk (Triple Churn Risk)" };
+    } 
+    else if (state.temp.vix > 30 && mix > 60 && state.level >= 3 && !state.is_ria) {
+        alert_triggered = { id: 4, title: "Regulatory Sweep", desc: "High VIX + high commissioned sales flagged.", btnA: "Halt closes (NNA=0)", btnB: "Push through (Fine Risk)" };
+    }
+    else if (state.trust < 40 && !state.is_ria) {
+        alert_triggered = { id: 7, title: "Home Office Warning", desc: "Rep Trust Score dangerously low.", btnA: "Compliance Training (-20hrs Capacity)", btnB: "Ignore (Risk Termination)" };
+    }
+
+    if (!alert_triggered && Math.random() < 0.35) {
+        let pool = [];
+        pool.push({ id: 101, title: "Client Fee Squeeze", desc: "Top household threatens to leave for robo-advisor.", btnA: "Defend Value (-10hrs Servicing)", btnB: "Cave (-5% Fee AUM Value)" });
+        if (!state.is_ria) pool.push({ id: 102, title: "Random Compliance Audit", desc: "Supervision demands immediate trade documentation.", btnA: "Comply (-15hrs Capacity)", btnB: "Brush Off (-15 Trust)" });
+        if (state.has_admin && state.staff_sat < 70) pool.push({ id: 103, title: "Admin Burnout", desc: "Administrator overwhelmed by paperwork.", btnA: "Paid Friday Off (-$1k, -10 Admin Buffer)", btnB: "Force Grind (-20 Staff Sat)" });
+        if (state.has_partner) pool.push({ id: 104, title: "Partner's 'Great Idea'", desc: "Partner wants to pitch illiquid private placement.", btnA: "Veto (-15 Staff Sat)", btnB: "Approve (+$15k Pipe, -15 Trust, +10 Anxiety)" });
+        if (state.coi_dependency > 20) pool.push({ id: 105, title: "COI Demands Favor", desc: "CPA wants free plans for relatives.", btnA: "Do Work (-15hrs Capacity)", btnB: "Refuse (-10% COI Dep, 0 COI Pipe)" });
+
+        if (pool.length > 0) {
+            alert_triggered = pool[Math.floor(Math.random() * pool.length)];
+            document.getElementById('alert_title_bar').innerText = "⚠️ ROUTINE OPERATIONAL FRICTION";
+            document.getElementById('alert_title_bar').style.background = "#d4af37";
+            document.getElementById('alert_title_bar').style.color = "#000";
+        }
+    } else if (alert_triggered) {
+        document.getElementById('alert_title_bar').innerText = "🚨 CRITICAL SYSTEM ALERT";
+        document.getElementById('alert_title_bar').style.background = "#b22222";
+        document.getElementById('alert_title_bar').style.color = "#fff";
+    }
+
+    if (alert_triggered) {
+        state.active_alert = alert_triggered;
+        document.getElementById('mod_title').innerText = alert_triggered.title;
+        document.getElementById('mod_desc').innerText = alert_triggered.desc;
+        document.getElementById('mod_btn_a').innerHTML = `<b>Option A:</b> ${alert_triggered.btnA}`;
+        document.getElementById('mod_btn_b').innerHTML = `<b>Option B:</b> ${alert_triggered.btnB}`;
+        document.getElementById('modal-overlay').style.display = 'flex';
+    } else {
+        finalize_quarter(); 
+    }
+}
+
+function resolve_alert(choice) {
+    document.getElementById('modal-overlay').style.display = 'none';
+    let a = state.active_alert;
+    
+    if (a.id < 100) {
+        if (choice === 'A') {
+            state.trust = Math.min(100, state.trust + 10);
+            if (a.id === 1) state.t_serv += 40; 
+            if (a.id === 4) state.temp.nna_blocked = true;
+            if (a.id === 5) state.cash -= 5000;
+            if (a.id === 7) { state.t_pros=0; state.t_close=0; } 
+        } else {
+            state.trust = Math.max(0, state.trust - 15);
+            if (a.id === 1) state.anxiety += 25; 
+            if (a.id === 4 && Math.random() < 0.40) { state.cash -= 50000; log("🛑 REGULATORY FINE TRIGGERED: -$50k"); }
+            if (a.id === 5) state.anxiety += 30;
+            if (a.id === 7 && Math.random() < 0.20) { state.cash = -1; log("🛑 TERMINATED FOR CAUSE."); }
+        }
+    } 
+    else {
+        if (a.id === 101) {
+            if (choice === 'A') state.temp.serv_penalty = 10; 
+            else state.aum_fee *= 0.95; 
+        }
+        if (a.id === 102) {
+            if (choice === 'A') state.temp.cap_penalty = 15;
+            else state.trust = Math.max(0, state.trust - 15);
+        }
+        if (a.id === 103) {
+            if (choice === 'A') { state.cash -= 1000; state.temp.admin_penalty = 10; }
+            else state.staff_sat = Math.max(0, state.staff_sat - 20);
+        }
+        if (a.id === 104) {
+            if (choice === 'A') state.staff_sat = Math.max(0, state.staff_sat - 15);
+            else { state.pipeline += 15000; state.trust = Math.max(0, state.trust - 15); state.anxiety += 10; }
+        }
+        if (a.id === 105) {
+            if (choice === 'A') state.temp.cap_penalty = 15;
+            else { state.coi_dependency = Math.max(0, state.coi_dependency - 10); state.temp.coi_blocked = true; }
+        }
+        log(`ℹ️ Handled operational friction: ${a.title}`);
+    }
+    state.active_alert = null;
+    finalize_quarter();
+}
+
+// --- QUARTER EXECUTION (PHASE 2) ---
+function finalize_quarter() {
+    let q_report = {
+        title: `Y${state.year} Q${state.quarter} PERFORMANCE SCORECARD`,
+        start_aum: state.aum_fee + state.aum_ins,
+        vix: state.temp.vix.toFixed(1),
+        market_delta: 0, nna_added: 0, death_loss: 0, churn_loss: 0, net_flow: 0,
+        gross_rev: 0, clawback_amt: 0, haircuts: 0, extort: 0, burn: 0, net_cash: 0, 
+        bench_return: 0, book_return: 0, drag_pct: 0,
+        diagnostics: []
+    };
+
+    // CE Reduces Drag, Wholesalers Increase it
+    let extra_ce = Math.max(0, state.t_ce - 6);
+    let ce_reduction = extra_ce * 0.0005; // 5 bps per extra hr
+    state.expense_drag = Math.max(0, state.expense_drag - ce_reduction + (state.t_whole * 0.0001)); 
+    q_report.drag_pct = (state.expense_drag * 100).toFixed(2);
+
+    let port_eq = document.getElementById('port_slider').value / 100;
+    let port_fi = 1 - port_eq;
+    
+    let bench_return = (state.temp.eq_return * 0.6) + (state.temp.fi_return * 0.4);
+    let book_return = (state.temp.eq_return * port_eq) + (state.temp.fi_return * port_fi) - state.expense_drag;
+    
+    q_report.bench_return = (bench_return * 100).toFixed(2) + "%";
+    q_report.book_return = (book_return * 100).toFixed(2) + "%";
+
+    state.sp500 *= (1 + state.temp.eq_return);
+    state.book_age += 1;
+    if (state.pareto_cooldown > 0) state.pareto_cooldown--;
+    
+    let total_aum = state.aum_fee + state.aum_ins;
+    
+    if (state.is_ria) {
+        state.overhead = 15000 + (total_aum * 0.0005); // Scale RIA overhead
+    }
+
+    if (state.has_admin && state.staff_sat < 15) {
+        state.has_admin = false; state.overhead -= 12000;
+        log("🔥 ADMIN QUIT: Morale collapsed."); q_report.diagnostics.push("STAFF DEPARTURE: Admin resigned.");
+    }
+    if (state.has_partner && state.staff_sat < 15) {
+        state.has_partner = false; state.overhead -= 30000; state.pipeline *= 0.5; 
+        log("🔥 PARTNER WALKED: Morale collapsed."); q_report.diagnostics.push("STAFF DEPARTURE: Partner resigned.");
+    }
+
+    // Asymptotic death risk cap (Max ~8%)
+    let death_risk = Math.min(0.08, state.book_age * 0.003); 
+    if (Math.random() < death_risk && state.book_age > 8) {
+        let retention_chance = Math.min(0.90, state.t_heirs * 0.05); 
+        if (Math.random() > retention_chance) {
+            let loss_pct = 0.02 + (Math.random() * 0.06); 
+            q_report.death_loss = total_aum * loss_pct;
+            state.aum_fee *= (1 - loss_pct);
+            state.aum_ins *= (1 - loss_pct);
+            q_report.diagnostics.push("Whale account liquidated due to lack of Multi-Gen planning.");
+        }
+    }
+
+    state.coi_dependency = Math.max(0, state.coi_dependency + (state.t_coi * 0.8) - 4);
+    state.coi_extortion_rate = state.coi_dependency > 50 ? (state.coi_dependency - 50) * 0.01 : 0;
+
+    state.pipeline *= 0.75; 
+    let mix = document.getElementById('mix_slider').value;
+    let mix_pct = mix / 100;
+    
+    if (state.has_partner) {
+        let raw_mult = Math.max(1.1, 2.0 - (total_aum / 150000000));
+        state.partner_mult = state.staff_sat < 40 ? raw_mult * 0.5 : raw_mult;
+    }
+
+    let actual_t_coi = state.temp.coi_blocked ? 0 : state.t_coi;
+    let effective_t_pros = Math.max(0, state.t_pros - (state.temp.cap_penalty || 0));
+    if (state.pareto_cooldown > 0) effective_t_pros *= 0.5; // Cooldown penalty
+    
+    state.pipeline += ((effective_t_pros * 150000) + (actual_t_coi * 300000)) * state.partner_mult; 
+    
+    let actual_nna = 0;
+    if (!state.temp.nna_blocked) {
+        let close_potential = (state.t_close * 500000) * state.partner_mult;
+        let conversion_rate = state.vix > 30 ? 0.15 : 0.35;
+        if (state.has_partner) conversion_rate += 0.10;
+        
+        actual_nna = Math.min(state.pipeline, close_potential) * conversion_rate;
+        q_report.nna_added = actual_nna;
+        
+        state.aum_ins += actual_nna * mix_pct;
+        state.aum_fee += actual_nna * (1 - mix_pct);
+        state.pipeline -= actual_nna;
+    }
+
+    q_report.market_delta = (state.aum_fee + state.aum_ins) * book_return;
+    state.aum_fee *= (1 + book_return);
+    state.aum_ins *= (1 + book_return);
+
+    let anxiety_delta = state.temp.prop_anxiety || 0;
+    let admin_buffer = state.has_admin ? Math.max(0, 25 - (state.temp.admin_penalty || 0)) : 0;
+    let actual_t_serv = Math.max(0, state.t_serv - (state.temp.serv_penalty || 0));
+
+    if (book_return < bench_return - 0.01) {
+        anxiety_delta += 15;
+        state.staff_sat = Math.max(0, state.staff_sat - 10);
+        q_report.diagnostics.push("ALPHA WARNING: Book underperformed benchmark. Client calls surging.");
+    }
+
+    if (actual_t_serv < state.required_serv) {
+        anxiety_delta += ((state.required_serv - actual_t_serv) * 2.5) + (state.vix / 3); 
+    } else {
+        anxiety_delta += (state.vix / 5) - ((actual_t_serv - state.required_serv) * 1.5 * state.purge_factor);
+    }
+    state.anxiety = Math.max(5, Math.min(100, state.anxiety + anxiety_delta));
+    state.temp.prop_anxiety = 0; state.temp.cap_penalty = 0; state.temp.admin_penalty = 0; state.temp.serv_penalty = 0; state.temp.coi_blocked = false;
+
+    let panic_churn = state.anxiety > 60 ? (state.anxiety - 60) * 0.005 : 0; 
+    state.panic_churn_last_qtr = panic_churn; 
+    let total_churn_rate = 0.005 + panic_churn;
+    
+    let fee_churn = state.aum_fee * total_churn_rate;
+    let ins_churn = state.aum_ins * total_churn_rate;
+    
+    q_report.churn_loss = fee_churn + ins_churn;
+    state.aum_fee -= fee_churn;
+    state.aum_ins -= ins_churn;
+    
+    let clawback_amt = ins_churn * 0.03;
+    q_report.clawback_amt = clawback_amt;
+
+    q_report.net_flow = q_report.nna_added - q_report.death_loss - q_report.churn_loss;
+
+    if (panic_churn > 0) q_report.diagnostics.push("Critical Anxiety is causing accelerated asset outflows.");
+    if (clawback_amt > 5000) q_report.diagnostics.push("CLAWBACK: Insurance products churned. Upfronts charged back.");
+
+    let q_gross = (state.aum_fee * 0.01 / 4) + (actual_nna * mix_pct * 0.03);
+    q_gross -= clawback_amt; 
+    q_report.gross_rev = q_gross;
+    
+    let q_net = q_gross * state.commission_rate;
+    q_report.haircuts = q_gross - q_net; 
+    
+    if (state.has_partner) { 
+        let partner_cut = q_net * 0.2;
+        q_net -= partner_cut; 
+        q_report.haircuts += partner_cut;
+    } 
+    if (state.coi_extortion_rate > 0) { 
+        let extort_amt = q_net * Math.min(0.5, state.coi_extortion_rate);
+        q_net -= extort_amt;
+        q_report.extort = extort_amt;
+    } 
+    
+    state.history_gross.push(q_gross);
+    state.history_net.push(q_net);
+    if(state.history_gross.length > 4) state.history_gross.shift();
+    if(state.history_net.length > 4) state.history_net.shift();
+    
+    // MARGINAL TAX BRACKETS & LIFESTYLE (W-2 Squeeze)
+    let annualized_net = q_net * 4;
+    let tax_amt = 0;
+    if (annualized_net > 800000) {
+        tax_amt = (400000 * 0.25) + (400000 * 0.35) + ((annualized_net - 800000) * 0.45);
+    } else if (annualized_net > 400000) {
+        tax_amt = (400000 * 0.25) + ((annualized_net - 400000) * 0.35);
+    } else {
+        tax_amt = annualized_net * 0.25;
+    }
+    let q_tax = tax_amt / 4;
+    let lifestyle_burn = q_net * 0.10; // Flat 10% net lifestyle drain
+    state.last_burn_rate = state.overhead + q_tax + lifestyle_burn;
+    
+    q_report.burn = state.last_burn_rate;
+    q_report.net_cash = q_net - state.last_burn_rate;
+    state.cash += q_report.net_cash;
+
+    total_aum = state.aum_fee + state.aum_ins; 
+    q_report.end_aum = total_aum;
+
+    if (!state.is_ria) {
+        let achieved_level = 1;
+        let achieved_rate = 0.40;
+        levels.forEach((lvl, i) => {
+            if (total_aum >= lvl.aum) { achieved_level = i + 2; achieved_rate = lvl.rate; }
+        });
+        if (state.level !== achieved_level && state.level > 0) {
+            if (achieved_level < state.level) q_report.diagnostics.push("GRID DEMOTION: AUM dropped below tier.");
+        }
+        state.level = achieved_level;
+        state.commission_rate = achieved_rate;
+    }
+
+    state.quarter++;
+    if (state.quarter > 4) { 
+        state.quarter = 1; state.year++; 
+        
+        let r_fed = Math.random();
+        state.forecast_fed = r_fed < 0.33 ? "Hawkish" : (r_fed < 0.66 ? "Neutral" : "Dovish");
+        
+        let r_eq = Math.random();
+        state.forecast_eq = r_eq < 0.4 ? "Bearish" : (r_eq < 0.7 ? "Flat" : "Bullish");
+        
+        if (!state.is_ria) {
+            levels.forEach(lvl => lvl.aum *= 1.05);
+            shuffle_ui();
+            q_report.diagnostics.push("SYSTEM UPDATE: Tech Stack Modernization deployed. UI layout altered.");
+            log("🔧 PLATFORM UPDATE: UX Modernization Applied.");
+        }
+    }
+
+    if (state.cash < 0) { alert("BANKRUPTCY: Cash reserves hit zero."); state.over = true; }
+
+    show_scorecard(q_report);
+}
+
+function show_scorecard(rep) {
+    document.getElementById('sc_title').innerText = rep.title;
+    
+    document.getElementById('sc_bench_return').innerText = rep.bench_return;
+    document.getElementById('sc_book_return').innerText = rep.book_return;
+    document.getElementById('sc_drag').innerText = "-" + rep.drag_pct + "%";
+    
+    document.getElementById('sc_start_aum').innerText = formatMoney(rep.start_aum);
+    
+    let m_color = rep.market_delta >= 0 ? "val-pos" : "val-neg";
+    document.getElementById('sc_market_delta').className = m_color;
+    document.getElementById('sc_market_delta').innerText = formatMoneySigned(rep.market_delta);
+    
+    document.getElementById('sc_nna').innerText = formatMoneySigned(rep.nna_added);
+    document.getElementById('sc_death').innerText = formatMoneySigned(-rep.death_loss);
+    document.getElementById('sc_churn').innerText = formatMoneySigned(-rep.churn_loss);
+    
+    document.getElementById('sc_end_aum').innerText = formatMoney(rep.end_aum);
+    
+    let f_color = rep.net_flow >= 0 ? "val-pos" : "val-neg";
+    document.getElementById('sc_net_flow').className = f_color;
+    document.getElementById('sc_net_flow').innerText = formatMoneySigned(rep.net_flow);
+
+    document.getElementById('sc_gross').innerText = formatMoney(rep.gross_rev);
+    document.getElementById('sc_clawback').innerText = formatMoneySigned(-rep.clawback_amt);
+    document.getElementById('sc_haircuts').innerText = formatMoneySigned(-rep.haircuts);
+    document.getElementById('sc_extort').innerText = formatMoneySigned(-rep.extort);
+    document.getElementById('sc_burn').innerText = formatMoneySigned(-rep.burn);
+    
+    let cash_color = rep.net_cash >= 0 ? "val-pos" : "val-neg";
+    document.getElementById('sc_net_cash').className = cash_color;
+    document.getElementById('sc_net_cash').innerText = formatMoneySigned(rep.net_cash);
+
+    let diag_html = "";
+    if (rep.diagnostics.length === 0) {
+        diag_html = "<div class='diagnostic-text' style='border-left-color:#006400;'>Quarterly operations nominal. No critical friction detected.</div>";
+    } else {
+        rep.diagnostics.forEach(d => {
+            diag_html += `<div class='diagnostic-text'>${d}</div>`;
+        });
+    }
+    document.getElementById('sc_diagnostics').innerHTML = diag_html;
+    
+    document.getElementById('scorecard-overlay').style.display = 'flex';
+}
+
+function close_scorecard() {
+    document.getElementById('scorecard-overlay').style.display = 'none';
+    update_ui();
+}
+
+function update_ui() {
+    let total_aum = state.aum_fee + state.aum_ins;
+    
+    let base_req_serv = (total_aum / 2000000) * (1 / state.purge_factor);
+    state.required_serv = state.has_admin ? Math.floor(base_req_serv * 0.5) : Math.floor(base_req_serv);
+    
+    let req_serv_el = document.getElementById('val_req_serv');
+    req_serv_el.innerText = state.required_serv;
+    
+    // Telemetry: Danger Zone indicator for servicing deficit
+    if (state.t_serv < state.required_serv) {
+        req_serv_el.style.color = "#ff0000";
+    } else {
+        req_serv_el.style.color = "#8b0000"; // default
+    }
+
+    document.getElementById('val_level').innerText = state.is_ria ? "RIA" : state.level;
+    document.getElementById('val_rate').innerText = (state.commission_rate * 100).toFixed(0) + "%";
+    document.getElementById('val_cash').innerText = formatMoney(state.cash);
+    document.getElementById('val_burn').innerText = "-" + formatMoney(state.last_burn_rate);
+    
+    let ttm_gross = state.history_gross.reduce((a,b)=>a+b, 0);
+    let ttm_net = state.history_net.reduce((a,b)=>a+b, 0);
+    document.getElementById('val_ttm_gross').innerText = formatMoney(ttm_gross);
+    document.getElementById('val_ttm_net').innerText = formatMoney(ttm_net);
+    
+    document.getElementById('val_aum_total').innerText = formatMoney(total_aum);
+    document.getElementById('val_aum_fee').innerText = formatMoney(state.aum_fee);
+    document.getElementById('val_aum_ins').innerText = formatMoney(state.aum_ins);
+    document.getElementById('val_pipeline').innerText = formatMoney(state.pipeline);
+    document.getElementById('val_book_age').innerText = state.book_age;
+    
+    let used = state.t_pros + state.t_close + state.t_serv + state.t_heirs + state.t_coi + state.t_whole + state.t_ce;
+    document.getElementById('time_used').innerText = used;
+    document.getElementById('t_pros').innerText = state.t_pros;
+    document.getElementById('t_coi').innerText = state.t_coi;
+    document.getElementById('t_whole').innerText = state.t_whole;
+    document.getElementById('t_close').innerText = state.t_close;
+    document.getElementById('t_serv').innerText = state.t_serv;
+    document.getElementById('t_heirs').innerText = state.t_heirs;
+    document.getElementById('t_ce').innerText = state.t_ce;
+    
+    let mix = document.getElementById('mix_slider').value;
+    document.getElementById('txt_mix_ins').innerText = mix + "%";
+    document.getElementById('txt_mix_fee').innerText = (100 - mix) + "%";
+
+    let port = document.getElementById('port_slider').value;
+    document.getElementById('txt_port_val').innerText = `${port}% Eq / ${100-port}% FI`;
+
+    if (!state.is_ria) {
+        document.getElementById('ui_prop_mix').style.display = 'block';
+        let prop = document.getElementById('prop_slider').value;
+        document.getElementById('txt_prop_val').innerText = prop + "%";
+    } else {
+        document.getElementById('ui_prop_mix').style.display = 'none';
+    }
+    
+    document.getElementById('txt_sp500').innerText = Math.floor(state.sp500).toLocaleString();
+    let sp_pct_fill = Math.min(100, Math.max(0, (state.sp500 / 10000) * 100));
+    document.getElementById('bar_sp500').style.width = sp_pct_fill + "%";
+    
+    document.getElementById('txt_vix').innerText = state.vix.toFixed(1);
+    document.getElementById('bar_vix').style.width = Math.min(100, (state.vix / 70) * 100) + "%";
+    
+    document.getElementById('bar_anxiety').style.width = state.anxiety + "%";
+    document.getElementById('bar_anxiety').style.background = state.anxiety > 60 ? "#ff0000" : (state.anxiety > 30 ? "#ff8c00" : "#00ff00");
+    document.getElementById('txt_anxiety').innerText = state.anxiety > 60 ? "CRITICAL" : (state.anxiety > 30 ? "Elevated" : "Low");
+
+    document.getElementById('txt_drag').innerText = (state.expense_drag * 100).toFixed(2) + "%";
+
+    document.getElementById('txt_fed_stance').innerText = state.forecast_fed;
+    document.getElementById('txt_fed_stance').style.color = state.forecast_fed === "Hawkish" ? "#b22222" : (state.forecast_fed === "Dovish" ? "#006400" : "#000");
+    document.getElementById('txt_eq_trend').innerText = state.forecast_eq;
+    document.getElementById('txt_eq_trend').style.color = state.forecast_eq === "Bearish" ? "#b22222" : (state.forecast_eq === "Bullish" ? "#006400" : "#000");
+
+    document.getElementById('btn_hire_admin').disabled = state.level < 2 || state.has_admin;
+    document.getElementById('btn_hire_admin').innerText = state.has_admin ? "ACTIVE" : "HIRE ($12k)";
+    document.getElementById('btn_hire_partner').disabled = state.level < 8 || state.has_partner;
+    document.getElementById('btn_hire_partner').innerText = state.has_partner ? "ACTIVE" : "HIRE ($30k)";
+    
+    document.getElementById('btn_bonus').disabled = !(state.has_admin || state.has_partner);
+    document.getElementById('bar_staff_sat').style.width = state.staff_sat + "%";
+    document.getElementById('txt_staff_sat').innerText = Math.floor(state.staff_sat) + "%";
+    document.getElementById('bar_staff_sat').style.background = state.staff_sat < 40 ? "#ff0000" : "#006400";
+    
+    if (state.has_partner) {
+        document.getElementById('partner_status').style.display = 'block';
+        document.getElementById('val_multiplier').innerText = state.partner_mult.toFixed(2);
+        document.getElementById('partner_status').style.color = state.partner_mult < 1.0 ? "#ff0000" : "#006400";
+    } else {
+        document.getElementById('partner_status').style.display = 'none';
+    }
+
+    document.getElementById('txt_coi_dep').innerText = Math.floor(Math.min(100, state.coi_dependency)) + "%";
+    document.getElementById('bar_coi_dep').style.width = Math.min(100, state.coi_dependency) + "%";
+    document.getElementById('bar_coi_dep').style.background = state.coi_dependency > 50 ? "#b22222" : "#1084d0";
+    
+    if(state.coi_extortion_rate > 0) {
+        document.getElementById('coi_extortion').style.display = 'block';
+        document.getElementById('val_extortion').innerText = (state.coi_extortion_rate * 100).toFixed(1);
+    } else {
+        document.getElementById('coi_extortion').style.display = 'none';
+    }
+    
+    let pareto_btn = document.getElementById('btn_pareto');
+    if (state.pareto_cooldown > 0) {
+        pareto_btn.disabled = true;
+        pareto_btn.innerText = `COOLDOWN (${state.pareto_cooldown} QTRS)`;
+    } else {
+        pareto_btn.disabled = false;
+        pareto_btn.innerText = "EXECUTE PARETO CUT (-10% AUM)";
+    }
+
+    if (!state.is_ria) {
+        document.getElementById('val_trust').innerText = Math.floor(state.trust);
+        document.getElementById('bar_trust').style.width = state.trust + "%";
+        
+        let currentLevelIndex = state.level > 0 ? state.level - 1 : 0;
+        let nextLvl = levels[currentLevelIndex]; 
+        
+        if (nextLvl) {
+            document.getElementById('val_grid_target').innerText = "Next: " + formatMoney(nextLvl.aum);
+            let pct = (total_aum / nextLvl.aum) * 100;
+            document.getElementById('bar_level_progress').style.width = Math.min(100, pct) + "%";
+        } else {
+            document.getElementById('val_grid_target').innerText = "MAX TIER ACHIEVED";
+            document.getElementById('bar_level_progress').style.width = "100%";
+        }
+        
+        let breakaway_cost = 150000 + (total_aum * 0.002);
+        document.getElementById('btn_breakaway').disabled = (total_aum < 100000000 || state.cash < breakaway_cost);
+    }
+}
+
+update_ui();
+</script>
+</body>
+</html>
