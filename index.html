@@ -3,7 +3,7 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>ATLAS: THE BOOK v9.0 - STRUCTURAL ECONOMICS</title>
+    <title>ATLAS: THE BOOK v9.1 - STRUCTURAL ECONOMICS</title>
     <style>
         :root {
             --win-bg: #c0c0c0; --win-high: #ffffff; --win-shadow: #808080;
@@ -127,7 +127,7 @@
     <div class="header-dashboard">
         <div class="logo-block">
             <div class="logo-main">ATLAS: THE BOOK</div>
-            <div style="color:#888; font-size:9px; letter-spacing:2px;">THE TAX SQUEEZE & MARGINAL ECONOMICS v9.0</div>
+            <div style="color:#888; font-size:9px; letter-spacing:2px;">THE TAX SQUEEZE & MARGINAL ECONOMICS v9.1</div>
         </div>
         <div class="window" style="width: 250px;">
             <div class="content-area" style="justify-content:center;">
@@ -209,7 +209,7 @@
                     </div>
                     <div class="time-allocator shuffle-block" style="background:#e0e0e0; border-color:#555;">
                         <div class="time-label"><b>CONT. EDUCATION</b><br><small style="color:#555;">Excess hrs reduce Drag</small></div>
-                        <div class="time-controls"><button class="btn-time" onclick="mod_time('ce', -1)">-</button><div class="time-val" id="t_ce" style="color:#000;">6</div><button class="btn-time" onclick="mod_time('ce', 1)">+</button></div>
+                        <div class="time-controls"><button class="btn-time" onclick="mod_time('ce', -1)">-</button><div class="time-val" id="t_ce" style="color:#fff;">6</div><button class="btn-time" onclick="mod_time('ce', 1)">+</button></div>
                     </div>
 
                     <div class="shuffle-block" style="margin-top:6px;">
@@ -376,7 +376,6 @@ function formatMoneySigned(n) {
 function shuffle_ui() {
     if (state.is_ria) return; 
 
-    // Shuffle only elements inside columns to maintain structural container safety
     let windows = Array.from(document.querySelectorAll('.shuffle-window'));
     windows.forEach(win => win.style.order = Math.floor(Math.random() * 20));
 
@@ -445,7 +444,7 @@ function execute_breakaway() {
         state.aum_ins *= 0.70;
         state.pipeline = 0;
         state.commission_rate = 1.0; 
-        state.overhead = 15000 + ((state.aum_fee + state.aum_ins) * 0.0005); // Scaling overhead
+        state.overhead = 15000 + ((state.aum_fee + state.aum_ins) * 0.0005); 
         log(`🦅 SOVEREIGNTY ACHIEVED: Breakaway complete. Grid locked. Tech Stack stabilized.`);
         
         document.getElementById('ui_prop_mix').style.display = 'none';
@@ -598,9 +597,8 @@ function finalize_quarter() {
         diagnostics: []
     };
 
-    // CE Reduces Drag, Wholesalers Increase it
     let extra_ce = Math.max(0, state.t_ce - 6);
-    let ce_reduction = extra_ce * 0.0005; // 5 bps per extra hr
+    let ce_reduction = extra_ce * 0.0005; 
     state.expense_drag = Math.max(0, state.expense_drag - ce_reduction + (state.t_whole * 0.0001)); 
     q_report.drag_pct = (state.expense_drag * 100).toFixed(2);
 
@@ -620,7 +618,7 @@ function finalize_quarter() {
     let total_aum = state.aum_fee + state.aum_ins;
     
     if (state.is_ria) {
-        state.overhead = 15000 + (total_aum * 0.0005); // Scale RIA overhead
+        state.overhead = 15000 + (total_aum * 0.0005); 
     }
 
     if (state.has_admin && state.staff_sat < 15) {
@@ -632,7 +630,6 @@ function finalize_quarter() {
         log("🔥 PARTNER WALKED: Morale collapsed."); q_report.diagnostics.push("STAFF DEPARTURE: Partner resigned.");
     }
 
-    // Asymptotic death risk cap (Max ~8%)
     let death_risk = Math.min(0.08, state.book_age * 0.003); 
     if (Math.random() < death_risk && state.book_age > 8) {
         let retention_chance = Math.min(0.90, state.t_heirs * 0.05); 
@@ -659,7 +656,7 @@ function finalize_quarter() {
 
     let actual_t_coi = state.temp.coi_blocked ? 0 : state.t_coi;
     let effective_t_pros = Math.max(0, state.t_pros - (state.temp.cap_penalty || 0));
-    if (state.pareto_cooldown > 0) effective_t_pros *= 0.5; // Cooldown penalty
+    if (state.pareto_cooldown > 0) effective_t_pros *= 0.5; 
     
     state.pipeline += ((effective_t_pros * 150000) + (actual_t_coi * 300000)) * state.partner_mult; 
     
@@ -741,7 +738,7 @@ function finalize_quarter() {
     if(state.history_gross.length > 4) state.history_gross.shift();
     if(state.history_net.length > 4) state.history_net.shift();
     
-    // MARGINAL TAX BRACKETS & LIFESTYLE (W-2 Squeeze)
+    let ttm_net = state.history_net.reduce((a,b)=>a+b, 0);
     let annualized_net = q_net * 4;
     let tax_amt = 0;
     if (annualized_net > 800000) {
@@ -752,7 +749,7 @@ function finalize_quarter() {
         tax_amt = annualized_net * 0.25;
     }
     let q_tax = tax_amt / 4;
-    let lifestyle_burn = q_net * 0.10; // Flat 10% net lifestyle drain
+    let lifestyle_burn = q_net * 0.10; 
     state.last_burn_rate = state.overhead + q_tax + lifestyle_burn;
     
     q_report.burn = state.last_burn_rate;
@@ -793,7 +790,7 @@ function finalize_quarter() {
         }
     }
 
-    if (state.cash < 0) { alert("BANKRUPTCY: Cash reserves hit zero."); state.over = true; }
+    if (state.cash < 0) { alert("BANKRUPTCY: Cash reserves hit zero. Taxes and lifestyle exceeded net income."); state.over = true; }
 
     show_scorecard(q_report);
 }
@@ -806,6 +803,9 @@ function show_scorecard(rep) {
     document.getElementById('sc_drag').innerText = "-" + rep.drag_pct + "%";
     
     document.getElementById('sc_start_aum').innerText = formatMoney(rep.start_aum);
+    
+    let sign_sp = parseFloat(rep.sp_pct) >= 0 ? "+" : "";
+    document.getElementById('sc_sp_return').innerText = sign_sp + rep.sp_pct;
     
     let m_color = rep.market_delta >= 0 ? "val-pos" : "val-neg";
     document.getElementById('sc_market_delta').className = m_color;
@@ -858,11 +858,10 @@ function update_ui() {
     let req_serv_el = document.getElementById('val_req_serv');
     req_serv_el.innerText = state.required_serv;
     
-    // Telemetry: Danger Zone indicator for servicing deficit
     if (state.t_serv < state.required_serv) {
         req_serv_el.style.color = "#ff0000";
     } else {
-        req_serv_el.style.color = "#8b0000"; // default
+        req_serv_el.style.color = "#8b0000"; 
     }
 
     document.getElementById('val_level').innerText = state.is_ria ? "RIA" : state.level;
